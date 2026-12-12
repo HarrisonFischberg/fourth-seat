@@ -2,6 +2,7 @@ import 'react-native-url-polyfill/auto';
 import { AppState } from 'react-native';
 import { createClient, isAuthSessionMissingError, type SupabaseClient } from '@supabase/supabase-js';
 import { readLocal, writeLocal, clearLocal } from '../data/local';
+import { createAreaFeed } from './areaFeed';
 import { requestId } from './requestId';
 
 export { requestId };
@@ -90,6 +91,7 @@ function connect() {
   if (AppState.currentState !== 'active') refresh(false);
   return {
     sdk,
+    watch: createAreaFeed(sdk),
     async dispose() {
       retired = true;
       subscription.remove();
@@ -243,4 +245,14 @@ export function offlineOwner() {
 
 export function accountScope(id: string) {
   return storageKey + '.' + id;
+}
+
+// Caller must be foregrounded and signed in. The topic is a public area,
+// independent of whether the player has opted into temporary visibility.
+export function watchArea(area: string, refresh: () => void) {
+  const active = instance;
+  if (!active || signingOut) return () => {};
+  return active.watch(area, () => {
+    if (instance === active && !signingOut) refresh();
+  });
 }

@@ -15,10 +15,17 @@ import {
 } from 'lucide-react-native';
 import { Action, Avatar, Chip, Field, Row, Tool, c, s } from '../ui/kit';
 import type { Level, Style, Teaching } from '../domain/discovery';
-import { LiveError, rpc } from './client';
+import { LiveError, rpc, watchArea } from './client';
 import { requestId } from './requestId';
 
-type Props = { id: string; userId: string; deckId: string; changed: () => void; back: () => void };
+type Props = {
+  areaId: string;
+  id: string;
+  userId: string;
+  deckId: string;
+  changed: () => void;
+  back: () => void;
+};
 type Seat = {
   position: number;
   player: string | null;
@@ -65,7 +72,7 @@ export default function LiveTable(props: Props) {
   return <Connected key={props.userId + ':' + props.id + ':' + props.deckId} {...props} />;
 }
 
-function Connected({ id, userId, deckId, changed, back }: Props) {
+function Connected({ areaId, id, userId, deckId, changed, back }: Props) {
   const [data, setData] = useState<Snapshot | null>(null);
   const [error, setError] = useState('');
   const [notice, tell] = useState('');
@@ -79,6 +86,7 @@ function Connected({ id, userId, deckId, changed, back }: Props) {
     active = useRef(false),
     reading = useRef(false),
     writing = useRef(false);
+  const pendingRead = useRef(false);
   const snapshot = useRef<Snapshot | null>(null);
   const pending = useRef<{ content: string; request: string } | null>(null);
   const clear = useCallback(() => {
@@ -144,20 +152,33 @@ function Connected({ id, userId, deckId, changed, back }: Props) {
       }
     } finally {
       clearTimeout(timeout);
-      if (ticket === epoch.current) reading.current = false;
+      if (ticket === epoch.current) {
+        reading.current = false;
+        if (pendingRead.current) {
+          pendingRead.current = false;
+          void refresh();
+        }
+      }
     }
   }, [clear, id, userId]);
   useEffect(() => {
     let foreground = AppState.currentState === 'active',
       online = false;
+    let stop: (() => void) | undefined;
     function update() {
       if (foreground && online) {
         if (!active.current) {
           active.current = true;
+          stop = watchArea(areaId, () => {
+            if (reading.current) pendingRead.current = true;
+            else void refresh();
+          });
           setError('');
           void refresh();
         }
       } else {
+        stop?.();
+        pendingRead.current = false;
         active.current = false;
         ++epoch.current;
         reading.current = false;
@@ -195,11 +216,13 @@ function Connected({ id, userId, deckId, changed, back }: Props) {
       active.current = false;
       ++epoch.current;
       reading.current = false;
+      stop?.();
+      pendingRead.current = false;
       network();
       app.remove();
       clearInterval(timer);
     };
-  }, [clear, refresh]);
+  }, [areaId, clear, refresh]);
 
   async function write(run: (request: string) => Promise<string | void>, existing?: string) {
     if (!active.current || writing.current || !snapshot.current || !data) return;

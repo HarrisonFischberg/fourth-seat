@@ -136,8 +136,22 @@ test('Fourth Seat RPC contract with isolated subjects and synthetic data', async
     assert.deepEqual(await publish(51), expiry);
     await as(5);
     assert.deepEqual(await see(), [
-      { player: id(4), name: 'P4', level: 'casual', style: 'social', teaching: 'either', bracket: 2 },
+      {
+        player: id(4),
+        name: 'P4',
+        level: 'casual',
+        style: 'social',
+        teaching: 'either',
+        bracket: 2,
+        valid_ms: 15000,
+      },
     ]);
+    await owner(
+      "update seat.presence set started_at=now()-interval '1 hour',expires_at=now()+interval '8 seconds'",
+    );
+    await as(5);
+    const nearExpiry = (await see())[0].valid_ms;
+    assert.ok(nearExpiry > 0 && nearExpiry <= 8000);
     await owner("update seat.presence set started_at=now()-interval '2 hours',expires_at=now()");
     await as(4);
     assert.equal(await publish(51), null);

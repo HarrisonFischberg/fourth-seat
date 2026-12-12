@@ -135,7 +135,7 @@ declare ts timestamptz:=clock_timestamp();
 begin
   perform actor();
   return jsonb_build_object('serverTime',ts,'areas',array(
-    select jsonb_build_object('id',a.id,'label',a.label,'region',a.region_code)
+    select jsonb_build_object('id',a.id,'label',a.label,'region',a.region_code,'lat',a.lat,'lon',a.lon)
     from areas a where (after_id is null or a.id>after_id)
       and strpos(lower(a.label),lower(trim(search)))>0
       and exists(select 1 from venues v where v.area_id=a.id and v.approved_at<=ts)

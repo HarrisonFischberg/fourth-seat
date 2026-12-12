@@ -92,7 +92,7 @@ export function discover<T extends Candidate>(pods: readonly T[], criteria: Crit
 
     // A learner cannot take the last seat if the table would still lack a teacher.
     const needsTeacher = style === 'teaching' && !pod.hasTeacher;
-    if (needsTeacher && openSeats === 1 && teaching !== 'teacher' && teaching !== 'either') continue;
+    if (needsTeacher && openSeats === 1 && teaching !== 'teacher') continue;
 
     const reasons = [
       'Bracket ' + bracket,
@@ -128,4 +128,81 @@ export function venueDistanceKm(origin: Point, venue: Point): number {
       Math.cos(venue.lat * rad) *
       Math.sin(((venue.lon - origin.lon) * rad) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(Math.min(1, a)));
+}
+
+// Both views consume this same result. Resolve public venues from the approved
+// area directory, never from a player's location or an unmatched pod preview.
+type PublicStore = Point & { id: string; area: string; name: string };
+type Preview = Game & {
+  id: string;
+  venue: PublicStore;
+  start: string;
+  end: string;
+  open: number;
+  confirmed: number;
+  hasTeacher: boolean;
+};
+export function venueResults<V extends PublicStore, P extends Preview>(
+  area: string,
+  origin: Point,
+  venues: readonly V[],
+  games: readonly P[],
+  criteria: Criteria,
+  search = '',
+) {
+  const query = search.trim().toLowerCase();
+  const directory = new Map<string, { venue: V; distanceKm: number }>();
+  for (const venue of venues) {
+    if (venue.area !== area || !venue.name.toLowerCase().includes(query)) continue;
+    const distanceKm = venueDistanceKm(origin, venue);
+    if (distanceKm <= criteria.rangeKm) directory.set(venue.id, { venue, distanceKm });
+  }
+  const candidates = games.flatMap((game) => {
+    const store = directory.get(game.venue.id);
+    if (
+      !store ||
+      game.venue.area !== area ||
+      store.venue.lat !== game.venue.lat ||
+      store.venue.lon !== game.venue.lon
+    )
+      return [];
+    return [
+      {
+        game,
+        id: game.id,
+        venueId: store.venue.id,
+        distanceKm: store.distanceKm,
+        style: game.style,
+        bracket: game.bracket,
+        level: game.level,
+        startsAt: Date.parse(game.start),
+        endsAt: Date.parse(game.end),
+        confirmed: game.confirmed,
+        held: 4 - game.open - game.confirmed,
+        hasTeacher: game.hasTeacher,
+      },
+    ];
+  });
+  const ranked = discover(candidates, criteria);
+  const byStore = new Map<string, typeof ranked>();
+  for (const match of ranked) {
+    const key = match.pod.venueId;
+    if (!byStore.has(key)) byStore.set(key, []);
+    byStore.get(key)!.push(match);
+  }
+  // Map insertion order preserves the highest-ranked game's priority.
+  const favorites = new Set(criteria.favorites);
+  const unmatched = [...directory.values()]
+    .filter((x) => !byStore.has(x.venue.id))
+    .sort(
+      (a, b) =>
+        Number(favorites.has(b.venue.id)) - Number(favorites.has(a.venue.id)) ||
+        a.distanceKm - b.distanceKm ||
+        a.venue.id.localeCompare(b.venue.id),
+    );
+  const ordered = [...[...byStore.keys()].map((id) => directory.get(id)!), ...unmatched];
+  return ordered.map((store) => {
+    const matches = byStore.get(store.venue.id) ?? [];
+    return { ...store, matches, openSeats: matches.reduce((n, m) => n + m.openSeats, 0) };
+  });
 }

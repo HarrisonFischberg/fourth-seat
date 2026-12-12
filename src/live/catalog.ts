@@ -34,6 +34,12 @@ const timestamp = (value: unknown) =>
   Number.isFinite(Date.parse(text(value))) ? text(value) : invalid();
 const number = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value) ? value : invalid();
+const coordinate = (limit: number): Reader<number> => (value) => {
+  const n = number(value);
+  return Math.abs(n) <= limit ? n : invalid();
+};
+const latitude = coordinate(90);
+const longitude = coordinate(180);
 const positive = (value: unknown) =>
   Number.isSafeInteger(value) && number(value) > 0 ? number(value) : invalid();
 const boolean = (value: unknown) => (typeof value === 'boolean' ? value : invalid());
@@ -65,14 +71,23 @@ const profile = object({
 });
 const deckFields = { id: uuid, name: text, bracket, version: positive };
 const deck = object(deckFields);
-const areaInfo = object({ id: uuid, label: text, region: text });
+const areaFields = object({ id: uuid, label: text, region: text });
+type Center = { lat: number; lon: number } | { lat: null; lon: null };
+const centerFields = object({ lat: nullable(latitude), lon: nullable(longitude) });
+function areaInfo(raw: unknown): ReturnType<typeof areaFields> & Center {
+  const fields = areaFields(raw);
+  const { lat, lon } = centerFields(raw);
+  if (lat === null && lon === null) return { ...fields, lat, lon };
+  if (lat === null || lon === null) invalid();
+  return { ...fields, lat, lon };
+}
 const venueInfo = object({
   id: uuid,
   name: text,
   area: uuid,
   address: text,
-  lat: number,
-  lon: number,
+  lat: latitude,
+  lon: longitude,
   zone: text,
   provenance: text,
 });
@@ -242,7 +257,7 @@ export async function myPlans(fromMs: number, toMs: number, afterId?: string) {
   );
 }
 
-// fs_decks and fs_plans both use id > after_id ORDER BY id LIMIT 50.
+// The catalog RPCs use id > after_id ORDER BY id LIMIT 50.
 // Only expose complete reads to reconciliation. A failed page must never turn
 // decks on later pages into apparent deletions. Keep versions for concurrent edits.
 async function collectPages<T extends { id: string }>(
@@ -271,4 +286,16 @@ export function allDecks(): Promise<Deck[]> {
 
 export function allPlans(fromMs: number, toMs: number): Promise<Plan[]> {
   return collectPages(async (afterId) => (await myPlans(fromMs, toMs, afterId)).plans);
+}
+
+export function allAreas(search: string): Promise<Area[]> {
+  return collectPages(async (afterId) => (await listAreas(search, afterId)).areas);
+}
+
+export function allVenues(area: string): Promise<Venue[]> {
+  return collectPages(async (afterId) => (await listVenues(area, '', afterId)).venues);
+}
+
+export function allNearby(area: string, fromMs: number, toMs: number): Promise<NearbyPod[]> {
+  return collectPages(async (afterId) => (await nearby(area, fromMs, toMs, afterId)).pods);
 }

@@ -1,7 +1,9 @@
+import VenueAtlas from './VenueAtlas';
+import DiscoveryFilters from './DiscoveryFilters';
 import DeckEditor from './DeckEditor';
 import { Library } from './library';
 import type { Snapshot } from '../domain/offline';
-import { offlineOwner } from './client';
+import { offlineOwner, watchArea } from './client';
 import { LanternGuide } from '../ui/Enchantment';
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, Text, View, KeyboardAvoidingView, Platform, Alert } from 'react-native';
@@ -25,6 +27,7 @@ import LiveGroups from './LiveGroups';
 type TableLink = { id: string; venue: api.Venue; start: string };
 type Nearby = {
   player: string;
+  valid_ms: number;
   name: string;
   bracket: number;
   style: Style;
@@ -54,6 +57,7 @@ export default function Connected() {
   const [area, setArea] = useState<api.Area>(),
     [areas, choices] = useState<api.Area[]>([]),
     [search, query] = useState('');
+  const [directoryAt, updated] = useState(0);
   const [venues, stores] = useState<api.Venue[]>([]),
     [games, setGames] = useState<api.NearbyPod[]>([]),
     [people, players] = useState<Nearby[]>([]);
@@ -261,25 +265,49 @@ export default function Connected() {
   useEffect(() => {
     let valid = true,
       loading = false;
+    let queued = false;
+    let expire: ReturnType<typeof setTimeout> | undefined;
+    function previews(rows: Nearby[], begin: number) {
+      clearTimeout(expire);
+      if (!valid) return;
+      const elapsed = performance.now() - begin;
+      const current = rows.filter(
+        (x) => Number.isInteger(x.valid_ms) && x.valid_ms <= 15000 && x.valid_ms > elapsed,
+      );
+      players(current);
+      if (current.length) {
+        const earliest = Math.min(...current.map((x) => x.valid_ms));
+        expire = setTimeout(() => previews(current, begin), Math.ceil(earliest - elapsed));
+      }
+    }
     async function pull() {
-      if (!profile || !active || !online || loading) return;
+      if (!valid || !profile || !active || !online) return;
+      if (loading) {
+        queued = true;
+        return;
+      }
       loading = true;
       try {
         const now = Date.now();
         if (page === 'Stores' && !area) {
-          const list = await api.listAreas(search);
-          if (valid) choices(list.areas);
+          const list = await api.allAreas(search);
+          if (valid) choices(list);
         }
         if (page === 'Stores' && area) {
+          const begin = performance.now();
           const [v, g, p] = await Promise.all([
-            api.listVenues(area.id),
-            api.nearby(area.id, now, now + 24 * hour),
+            api.allVenues(area.id),
+            api.allNearby(area.id, now, now + 168 * hour),
             rpc<Nearby[]>('fs_presence', { area: area.id }),
           ]);
           if (valid) {
-            stores(v.venues);
-            setGames(g.pods);
-            players(p.filter((x) => x.player !== profile.id));
+            stores(v);
+            setGames(g);
+            updated(now);
+            previews(
+              p.filter((x) => x.player !== profile.id),
+              begin,
+            );
           }
         }
       } catch (e) {
@@ -287,21 +315,32 @@ export default function Connected() {
           setGames([]);
           players([]);
           stores([]);
+          updated(0);
+          clearTimeout(expire);
           err(e);
         }
       } finally {
         loading = false;
+        if (queued && valid) {
+          queued = false;
+          void pull();
+        }
       }
     }
     players([]);
     stores([]);
+    updated(0);
     setGames([]);
     choices([]);
+    if (!profile || !active || !online || page !== 'Stores') return;
+    const unsubscribe = area ? watchArea(area.id, () => void pull()) : undefined;
     const first = setTimeout(() => void pull(), area ? 0 : 300);
     const timer = setInterval(() => void pull(), 10000);
     return () => {
       valid = false;
       clearInterval(timer);
+      clearTimeout(expire);
+      unsubscribe?.();
       clearTimeout(first);
     };
   }, [page, profile, area, search, active, online, counter]);
@@ -676,12 +715,109 @@ export default function Connected() {
               title={area.label}
               detail="Change area"
               icon={MapPin}
-              onPress={() => setArea(undefined)}
+              onPress={() => {
+                setHost(undefined);
+                setArea(undefined);
+              }}
             />
-            <Text style={s.muted}>
-              {deck ? deck.name + ' · Bracket ' + deck.bracket : 'Select a deck'} ·{' '}
-              {labels[profile.style]} · Next 24 hours
-            </Text>
+            {deck ? (
+              <>
+                <Row
+                  title={deck.name + ' · Bracket ' + deck.bracket}
+                  detail={labels[profile.style] + ' · Change deck'}
+                  onPress={() => open('Decks')}
+                />
+                <DiscoveryFilters
+                  profile={profile}
+                  venues={venues}
+                  busy={busy}
+                  onSave={(rangeKm, favorites) =>
+                    run(async () => {
+                      const next = await api.putProfile({
+                        request: requestId(),
+                        expected: profile.version,
+                        adult,
+                        policy: profile.policy,
+                        name: profile.name,
+                        level: profile.level,
+                        style: profile.style,
+                        teaching: profile.teaching,
+                        rangeKm,
+                        favorites,
+                      });
+                      me(next);
+                    })
+                  }
+                />
+                {directoryAt ? (
+                  <VenueAtlas
+                    key={area.id}
+                    area={area}
+                    venues={venues}
+                    games={games}
+                    profile={profile}
+                    deck={deck}
+                    asOf={directoryAt}
+                    visit={visit}
+                    host={(v) =>
+                      host?.id === v.id ? (
+                        <>
+                          <View style={s.wrap}>
+                            {[1, 2, 4, 8].map((n) => (
+                              <Chip
+                                key={n}
+                                active={n === delay}
+                                title={'In ' + n + 'h'}
+                                onPress={() => starts(n)}
+                              />
+                            ))}
+                          </View>
+                          {button(
+                            'Create table and hold a seat',
+                            async () => {
+                              if (!deck) return;
+                              const startsAt = Date.now() + delay * hour;
+                              const result = await api.createPod({
+                                request: requestId(),
+                                venue: v.id,
+                                deck: deck.id,
+                                style: profile.style,
+                                level: profile.level,
+                                teaching: profile.teaching,
+                                startsAt,
+                                endsAt: startsAt + 3 * hour,
+                              });
+                              visit({
+                                id: result.id,
+                                venue: v,
+                                start: new Date(startsAt).toISOString(),
+                              });
+                            },
+                            !deck,
+                          )}
+                        </>
+                      ) : (
+                        <Action
+                          kind="soft"
+                          title="Host here"
+                          disabled={!deck}
+                          onPress={() => setHost(v)}
+                        />
+                      )
+                    }
+                  />
+                ) : (
+                  <Text style={s.muted}>
+                    {error
+                      ? 'Could not load public venues. Refresh to retry.'
+                      : 'Checking public venues…'}
+                  </Text>
+                )}
+              </>
+            ) : (
+              <Action title="Choose a deck" onPress={() => open('Decks')} />
+            )}
+            <Text style={s.h}>Players in this area</Text>
             {visibility ? (
               <Text style={s.body}>Visible until {dateTime(visibility)}</Text>
             ) : (
@@ -723,60 +859,6 @@ export default function Connected() {
                 </View>
               </View>
             ))}
-            {venues.map((v) => (
-              <View style={s.box} key={v.id}>
-                <Text style={s.h}>{v.name}</Text>
-                <Text style={s.muted}>{v.address}</Text>
-                {games
-                  .filter(
-                    (g) =>
-                      g.venue.id === v.id && g.style === profile.style && g.bracket === deck?.bracket,
-                  )
-                  .map((g) => (
-                    <Row
-                      key={g.id}
-                      title={dateTime(Date.parse(g.start))}
-                      detail={g.open + ' open · ' + levelLabels[g.level] + ' · ' + labels[g.style]}
-                      onPress={() => visit(g)}
-                    />
-                  ))}
-                {host?.id === v.id ? (
-                  <>
-                    <View style={s.wrap}>
-                      {[1, 2, 4, 8].map((n) => (
-                        <Chip
-                          key={n}
-                          active={n === delay}
-                          title={'In ' + n + 'h'}
-                          onPress={() => starts(n)}
-                        />
-                      ))}
-                    </View>
-                    {button(
-                      'Create table and hold a seat',
-                      async () => {
-                        if (!deck) return;
-                        const startsAt = Date.now() + delay * hour;
-                        const result = await api.createPod({
-                          request: requestId(),
-                          venue: v.id,
-                          deck: deck.id,
-                          style: profile.style,
-                          level: profile.level,
-                          teaching: profile.teaching,
-                          startsAt,
-                          endsAt: startsAt + 3 * hour,
-                        });
-                        visit({ id: result.id, venue: v, start: new Date(startsAt).toISOString() });
-                      },
-                      !deck,
-                    )}
-                  </>
-                ) : (
-                  <Action kind="soft" title="Host here" disabled={!deck} onPress={() => setHost(v)} />
-                )}
-              </View>
-            ))}
           </>
         )}
         {profile && page === 'My plans' && (
@@ -811,6 +893,7 @@ export default function Connected() {
             {deck ? (
               <LiveTable
                 id={table.id}
+                areaId={table.venue.area}
                 userId={profile.id}
                 deckId={deck.id}
                 changed={update}

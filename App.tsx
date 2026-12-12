@@ -8,6 +8,7 @@ import {
   Pressable,
   ScrollView,
   StatusBar,
+  Settings,
   Text,
   View,
   Alert,
@@ -421,6 +422,10 @@ function Phone() {
   );
 }
 export default function App() {
+  const AtlasFixture =
+    __DEV__ && !liveConfigured && Platform.OS === 'ios' && Settings.get('atlasFixture')
+      ? require('./tests/native/AtlasFixture').default
+      : null;
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="light-content" />
@@ -428,7 +433,11 @@ export default function App() {
         {liveConfigured ? (
           <Connected />
         ) : __DEV__ ? (
-          <Phone />
+          AtlasFixture ? (
+            <AtlasFixture />
+          ) : (
+            <Phone />
+          )
         ) : (
           <View style={s.section}>
             <Mark />

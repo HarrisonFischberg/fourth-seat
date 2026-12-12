@@ -170,11 +170,13 @@ begin
 end $$;
 
 create function public.fs_presence(area uuid) returns table(
-  player uuid, name text, level seat.experience, style seat.play, teaching seat.role_hint, bracket smallint)
+  player uuid, name text, level seat.experience, style seat.play, teaching seat.role_hint, bracket smallint, valid_ms integer)
 language plpgsql security definer set search_path=pg_catalog,seat,pg_temp as $$
 declare me uuid:=actor();
 begin
-  return query select p.player_id,u.display_name,p.level,p.style,p.teaching,p.bracket::smallint
+  return query select p.player_id,u.display_name,p.level,p.style,p.teaching,p.bracket::smallint,
+    -- Limit preview lifetime without exposing the full sharing window.
+    greatest(0,least(15000,floor(extract(epoch from (p.expires_at-clock_timestamp()))*1000)::integer))
     from presence p join players u on u.id=p.player_id
     where p.area_id=area and u.disabled_at is null and p.expires_at>clock_timestamp()
       and not blocked(me,p.player_id) and not exists(

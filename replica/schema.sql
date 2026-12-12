@@ -12,7 +12,14 @@ create table players (
  level experience not null, style play not null, teaching role_hint not null,
  range_km integer not null check(range_km > 0)
 );
-create table areas (id uuid primary key default gen_random_uuid(), label text not null, region_code text not null);
+-- Optional public centroid supplied by the directory operator. Never derive it
+-- from presence, device locations or player search history.
+create table areas (
+ id uuid primary key default gen_random_uuid(), label text not null, region_code text not null,
+ lat double precision check(lat between -90 and 90),
+ lon double precision check(lon between -180 and 180),
+ check ((lat is null) = (lon is null))
+);
 create table venues (
  id uuid primary key default gen_random_uuid(), area_id uuid not null references areas on delete restrict,
  name text not null, address text not null, lat double precision not null check(lat between -90 and 90),
