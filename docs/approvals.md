@@ -1,0 +1,13 @@
+# Decision record
+
+2026-12-12. Owner accepted the full intake recap and authorized a persistent goal with GPT 6.3 Astra Medium. Local setup approved. Spending cap $0. Unpublished.
+
+Approved: intake
+
+2026-12-12. Owner approved all three requested decisions in chat.
+
+Approved: comparison
+Approved: private repository HarrisonFischberg/fourth-seat and reviewed milestone pushes
+Approved: project-local build, test and Git settings and free Android tooling
+
+Pending blueprint and design selection. No permission to accept licenses for the owner, change global settings, enable hooks, register REA, create service accounts, spend, publish or use production data.
