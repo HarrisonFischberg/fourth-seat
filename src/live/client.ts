@@ -222,3 +222,25 @@ export async function signOut(): Promise<void> {
   });
   return signingOut;
 }
+
+// Only identifies a locally stored, unexpired session for offline viewing.
+// Never use this identity to authorize a server operation.
+export function offlineOwner() {
+  return useClient(async (sdk) => {
+    const {
+      data: { session },
+    } = await sdk.auth.getSession();
+    if (
+      !session?.expires_at ||
+      session.expires_at * 1000 <= Date.now() ||
+      !session.user.email_confirmed_at ||
+      session.user.is_anonymous
+    )
+      return null;
+    return session.user.id;
+  });
+}
+
+export function accountScope(id: string) {
+  return storageKey + '.' + id;
+}

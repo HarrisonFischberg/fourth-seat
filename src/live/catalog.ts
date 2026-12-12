@@ -241,3 +241,34 @@ export async function myPlans(fromMs: number, toMs: number, afterId?: string) {
     }),
   );
 }
+
+// fs_decks and fs_plans both use id > after_id ORDER BY id LIMIT 50.
+// Only expose complete reads to reconciliation. A failed page must never turn
+// decks on later pages into apparent deletions. Keep versions for concurrent edits.
+async function collectPages<T extends { id: string }>(
+  read: (afterId?: string) => Promise<T[]>,
+): Promise<T[]> {
+  const pageSize = 50;
+  const result: T[] = [];
+  let cursor: string | undefined;
+  for (;;) {
+    const page = await read(cursor);
+    if (page.length > pageSize) invalid();
+    for (const item of page) {
+      // Canonical UUID text has fixed-width groups in PostgreSQL byte order.
+      const id = item.id.toLowerCase();
+      if (cursor !== undefined && id <= cursor) invalid();
+      cursor = id;
+      result.push(item);
+    }
+    if (page.length < pageSize) return result;
+  }
+}
+
+export function allDecks(): Promise<Deck[]> {
+  return collectPages(async (afterId) => (await listDecks(afterId)).decks);
+}
+
+export function allPlans(fromMs: number, toMs: number): Promise<Plan[]> {
+  return collectPages(async (afterId) => (await myPlans(fromMs, toMs, afterId)).plans);
+}

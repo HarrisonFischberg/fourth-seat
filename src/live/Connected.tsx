@@ -1,3 +1,7 @@
+import DeckEditor from './DeckEditor';
+import { Library } from './library';
+import type { Snapshot } from '../domain/offline';
+import { offlineOwner } from './client';
 import { LanternGuide } from '../ui/Enchantment';
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, Text, View, KeyboardAvoidingView, Platform, Alert } from 'react-native';
@@ -39,10 +43,14 @@ export default function Connected() {
     [level, skill] = useState<Level>('casual'),
     [style, play] = useState<Style>('social'),
     [role, teach] = useState<Teaching>('learner');
-  const [deckName, nickname] = useState(''),
-    [bracket, power] = useState<Bracket>(2),
-    [decks, setDecks] = useState<api.Deck[]>([]),
-    [deck, select] = useState<api.Deck>();
+  const [snapshot, publish] = useState<Snapshot | null>(null);
+  const [library] = useState(() => new Library(publish));
+  const [selected, choose] = useState<string>();
+  const decks = snapshot?.decks ?? [];
+  const deck = decks.find((x) => x.id === selected && !snapshot?.pending[x.id]);
+  const select = (item?: api.Deck) => choose(item?.id);
+  const [resumeId, resume] = useState<string>();
+  const [stale, markStale] = useState(true);
   const [area, setArea] = useState<api.Area>(),
     [areas, choices] = useState<api.Area[]>([]),
     [search, query] = useState('');
@@ -67,17 +75,38 @@ export default function Connected() {
     setHost(undefined);
   }
   function err(e: unknown) {
+    if (
+      e instanceof LiveError &&
+      (e.code === 'signed_out' || e.code === 'ineligible') &&
+      (profile || resumeId)
+    ) {
+      me(null);
+      resume(undefined);
+      setPlans([]);
+      select(undefined);
+      setTable(undefined);
+      until(null);
+      setArea(undefined);
+      attest(false);
+      open('Welcome');
+      // Reauthentication may restore pending edits. Revoked access may not.
+      if (e.code === 'ineligible')
+        void library.clear().catch(() => warn('Unlock your device and retry clearing saved data.'));
+      else library.close();
+    }
     warn(e instanceof LiveError ? e.message : 'Unable to complete this action. Please retry.');
   }
   async function run(fn: () => Promise<void>) {
-    if (lock.current) return;
+    if (lock.current) return false;
     lock.current = true;
     wait(true);
     warn('');
     try {
       await fn();
+      return true;
     } catch (e) {
       err(e);
+      return false;
     } finally {
       lock.current = false;
       wait(false);
@@ -90,21 +119,53 @@ export default function Connected() {
     skill(p.level);
     teach(p.teaching);
   }
-  async function load() {
+  async function sync() {
+    try {
+      const saved = await library.sync();
+      if (!saved.decks.some((x) => x.id === selected))
+        select(saved.decks.find((x) => !saved.pending[x.id]));
+      return saved;
+    } catch (e) {
+      if (e instanceof LiveError && (e.code === 'stale_version' || e.code === 'unavailable')) {
+        return library.sync();
+      }
+      throw e;
+    }
+  }
+  async function load(expected?: string) {
     try {
       const p = await api.getProfile();
+      if (expected && p.id !== expected) throw new LiveError('signed_out', 'Sign in again to continue.');
+      await library.open(p.id);
       edit(p);
-      const items = (await api.listDecks()).decks;
-      setDecks(items);
-      select(items[0]);
-      open(items.length ? 'Stores' : 'Decks');
+      reconnect.current = false;
+      resume(undefined);
+      open('Decks');
+      const saved = await sync();
+      open(saved.decks.length && !Object.keys(saved.pending).length ? 'Stores' : 'Decks');
+      update();
     } catch (e) {
       if (e instanceof LiveError && e.code === 'ineligible') {
+        me(null);
+        resume(undefined);
+        await library.clear();
         open('Profile');
         return;
       }
       throw e;
     }
+  }
+  function signOutPrompt() {
+    const leave = () => void run(exit);
+    if (!Object.keys(snapshot?.pending ?? {}).length) return leave();
+    Alert.alert(
+      'Discard unsynced edits?',
+      'Signing out removes your saved library and unsynced changes from this device.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Discard and sign out', style: 'destructive', onPress: leave },
+      ],
+    );
   }
   async function exit() {
     me(null);
@@ -115,25 +176,83 @@ export default function Connected() {
     setTable(undefined);
     setArea(undefined);
     choices([]);
-    setDecks([]);
+    resume(undefined);
     select(undefined);
     setName('');
     setCode('');
     setEmail('');
     attest(false);
-    nickname('');
     query('');
     open('Welcome');
-    await signOut();
+    const [cache, auth] = await Promise.allSettled([library.clear(), signOut()]);
+    if (cache.status === 'rejected')
+      throw new LiveError('cleanup', 'Could not clear offline data. Unlock your device and retry.');
+    if (auth.status === 'rejected') throw auth.reason;
   }
   useEffect(() => {
     const app = AppState.addEventListener('change', (a) => show(a === 'active'));
-    const net = NetInfo.addEventListener((n) => connect(!!n.isConnected));
+    const net = NetInfo.addEventListener((n) =>
+      connect(n.isConnected === true && n.isInternetReachable !== false),
+    );
     return () => {
       app.remove();
       net();
     };
   }, []);
+  const reconnect = useRef(false);
+  const reconnectAttempt = useRef(false);
+  useEffect(() => {
+    if (!active || !online) {
+      reconnect.current = true;
+      return;
+    }
+    if (busy || lock.current || (!resumeId && !profile)) return;
+    if (!reconnect.current && !resumeId) return;
+    reconnect.current = false;
+    if (resumeId) {
+      if (!reconnectAttempt.current) {
+        reconnectAttempt.current = true;
+        void run(() => load(resumeId));
+      }
+    } else if (profile) {
+      void run(async () => {
+        const p = await api.getProfile();
+        if (p.id !== profile.id) throw new LiveError('signed_out', 'Sign in again to continue.');
+        edit(p);
+        await sync();
+      });
+    }
+  }, [active, online, busy, profile, resumeId]);
+  useEffect(() => {
+    if (!online) reconnectAttempt.current = false;
+  }, [online]);
+  useEffect(() => {
+    if (!active || !snapshot?.plans.length) return;
+    const end = Math.min(...snapshot.plans.map((p) => Date.parse(p.end)));
+    let timer: ReturnType<typeof setTimeout>;
+    function schedule() {
+      const delay = end - Date.now();
+      if (delay <= 0) void library.expire().catch(err);
+      else timer = setTimeout(schedule, Math.min(2147483647, delay + 1));
+    }
+    schedule();
+    return () => clearTimeout(timer);
+  }, [active, snapshot]);
+  const canRetry =
+    !!snapshot &&
+    Object.entries(snapshot.pending).some(([id, x]) =>
+      snapshot.decks.some((d) => d.id === id && d.version === x.expected),
+    );
+  useEffect(() => {
+    if (!active || !online || !profile || !canRetry) return;
+    const timer = setInterval(() => {
+      if (!lock.current) void run(syncOnly);
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [active, online, profile, canRetry, selected]);
+  async function syncOnly() {
+    await sync();
+  }
   useEffect(() => {
     if (!visibility) return;
     const timer = setTimeout(() => until(null), Math.max(0, visibility - Date.now()));
@@ -163,16 +282,11 @@ export default function Connected() {
             players(p.filter((x) => x.player !== profile.id));
           }
         }
-        if (page === 'My plans') {
-          const result = await api.myPlans(now, now + 60 * 24 * hour);
-          if (valid) setPlans(result.plans);
-        }
       } catch (e) {
         if (valid) {
           setGames([]);
           players([]);
           stores([]);
-          setPlans([]);
           err(e);
         }
       } finally {
@@ -182,7 +296,6 @@ export default function Connected() {
     players([]);
     stores([]);
     setGames([]);
-    setPlans([]);
     choices([]);
     const first = setTimeout(() => void pull(), area ? 0 : 300);
     const timer = setInterval(() => void pull(), 10000);
@@ -192,6 +305,96 @@ export default function Connected() {
       clearTimeout(first);
     };
   }, [page, profile, area, search, active, online, counter]);
+  useEffect(() => {
+    markStale(true);
+    setPlans([]);
+    if (!profile || !online || !active) return;
+    let valid = true,
+      fetching = false;
+    async function read() {
+      if (fetching) return;
+      fetching = true;
+      try {
+        const rows = await library.refreshPlans();
+        if (valid && rows) {
+          setPlans(rows.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)));
+          markStale(false);
+        }
+      } catch (e) {
+        if (valid) {
+          markStale(true);
+          err(e);
+        }
+      } finally {
+        fetching = false;
+      }
+    }
+    void read();
+    const timer = setInterval(() => void read(), page === 'My plans' ? 10000 : 60000);
+    return () => {
+      valid = false;
+      clearInterval(timer);
+    };
+  }, [profile, online, active, counter, page]);
+  const offline = !!snapshot && (!!profile || !!resumeId) && (!online || !!resumeId);
+  const savedPlans = (
+    <>
+      <Text style={s.muted}>
+        {snapshot?.plansAt
+          ? 'Saved ' + new Date(snapshot.plansAt).toLocaleString() + '. Reconnect to check for changes.'
+          : 'No saved plans yet.'}
+      </Text>
+      {!!snapshot?.plansAt && !snapshot.plans.length && (
+        <Text style={s.body}>No confirmed plans saved.</Text>
+      )}
+      {snapshot?.plans
+        .filter((p) => Date.parse(p.end) > Date.now())
+        .map((p) => (
+          <View key={p.id} style={s.box}>
+            <Text style={s.h}>{p.venue}</Text>
+            <Text style={s.body}>
+              {dateTime(Date.parse(p.start))} · {p.address}
+            </Text>
+          </View>
+        ))}
+    </>
+  );
+  const editor = (
+    <>
+      {offline && !!snapshot?.decksAt && (
+        <Text style={s.muted}>Saved {new Date(snapshot.decksAt).toLocaleString()}</Text>
+      )}
+      <DeckEditor
+        decks={decks}
+        selected={selected}
+        pending={snapshot?.pending ?? {}}
+        busy={busy}
+        online={!offline && online}
+        onSelect={(x) => {
+          select(x);
+          if (!offline) open('Stores');
+        }}
+        onDiscard={(id) =>
+          void run(async () => {
+            await library.discard(id);
+          })
+        }
+        onSave={(name, bracket, current) =>
+          run(async () => {
+            if (current) {
+              await library.edit(current, name, bracket);
+              if (!offline && online) await sync();
+            } else if (!offline && online) {
+              const saved = await api.putDeck({ request: requestId(), expected: 0, name, bracket });
+              await sync();
+              select(saved);
+              open('Stores');
+            }
+          })
+        }
+      />
+    </>
+  );
   const button = (title: string, fn: () => Promise<void>, disabled = false) => (
     <Action title={title} disabled={busy || disabled || !online} onPress={() => void run(fn)} />
   );
@@ -235,6 +438,33 @@ export default function Connected() {
         <Mark />
       </View>
     );
+  if (offline)
+    return (
+      <ScrollView key={page} contentContainerStyle={s.section} keyboardShouldPersistTaps="handled">
+        <Text style={s.title}>Saved on this device</Text>
+        <Text style={s.muted}>Live actions require a connection.</Text>
+        {!!error && (
+          <Text accessibilityRole="alert" style={s.body}>
+            {error}
+          </Text>
+        )}
+        <View style={s.wrap}>
+          {(['My plans', 'Decks'] as const).map((tab) => (
+            <Chip
+              key={tab}
+              title={tab}
+              active={tab === 'Decks' ? page === 'Decks' : page !== 'Decks'}
+              onPress={() => open(tab)}
+            />
+          ))}
+        </View>
+        {page === 'Decks' ? editor : savedPlans}
+        {online && resumeId && (
+          <Action title="Reconnect" disabled={busy} onPress={() => void run(() => load(resumeId))} />
+        )}
+        <Action title="Sign out" kind="soft" disabled={busy} onPress={signOutPrompt} />
+      </ScrollView>
+    );
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
@@ -245,10 +475,23 @@ export default function Connected() {
         <View style={s.split}>
           <Mark />
           <Text style={s.h}>Fourth Seat</Text>
-          {profile ? <Tool icon={RefreshCw} onPress={update} label="Refresh" /> : <View />}
+          {profile ? (
+            <Tool
+              icon={RefreshCw}
+              onPress={() => {
+                update();
+                void run(syncOnly);
+              }}
+              label="Refresh"
+            />
+          ) : (
+            <View />
+          )}
         </View>
         {!online && (
-          <Text style={[s.muted, { color: c.gold }]}>Offline. Reconnect to use your account.</Text>
+          <Text style={[s.muted, { color: c.gold }]}>
+            Offline. Resume a saved session to see your library.
+          </Text>
         )}
         {error !== '' && (
           <Text accessibilityRole="alert" style={[s.body, { color: c.gold }]}>
@@ -287,10 +530,17 @@ export default function Connected() {
             <Action
               kind="soft"
               title="Resume saved session"
-              disabled={!adult || busy || !online}
+              disabled={!adult || busy}
               onPress={() =>
                 void run(async () => {
-                  if (await currentUser()) await load();
+                  if (!online) {
+                    const id = await offlineOwner();
+                    if (!id) throw new LiveError('signed_out', 'Reconnect to sign in again.');
+                    await library.open(id, true);
+                    reconnectAttempt.current = false;
+                    resume(id);
+                    open('My plans');
+                  } else if (await currentUser()) await load();
                   else warn('Sign in with your email to continue.');
                 })
               }
@@ -321,6 +571,9 @@ export default function Connected() {
             )}
             <Action title="Change email" kind="bare" onPress={() => open('Welcome')} />
           </>
+        )}
+        {profile && page !== 'Decks' && !!Object.keys(snapshot?.pending ?? {}).length && (
+          <Action kind="soft" title="Review unsynced deck edits" onPress={() => open('Decks')} />
         )}
         {profile && page !== 'Table' && (
           <View style={s.wrap}>
@@ -393,52 +646,10 @@ export default function Connected() {
                 }
               />
             ))}
-            <Action title="Sign out" kind="soft" disabled={busy} onPress={() => void run(exit)} />
+            <Action title="Sign out" kind="soft" disabled={busy} onPress={signOutPrompt} />
           </>
         )}
-        {profile && page === 'Decks' && (
-          <>
-            <Text style={s.title}>Choose a deck</Text>
-            {decks.map((x) => (
-              <Row
-                key={x.id}
-                title={x.name}
-                detail={'Bracket ' + x.bracket + (deck?.id === x.id ? ' · Selected' : '')}
-                onPress={() => {
-                  select(x);
-                  open('Stores');
-                }}
-              />
-            ))}
-            <Field
-              value={deckName}
-              onChangeText={nickname}
-              placeholder="New deck nickname"
-              maxLength={60}
-            />
-            <View style={s.wrap}>
-              {([1, 2, 3, 4, 5] as const).map((n) => (
-                <Chip key={n} title={String(n)} active={bracket === n} onPress={() => power(n)} />
-              ))}
-            </View>
-            {button(
-              'Save and select',
-              async () => {
-                const saved = await api.putDeck({
-                  request: requestId(),
-                  expected: 0,
-                  name: deckName,
-                  bracket,
-                });
-                select(saved);
-                setDecks([...decks, saved]);
-                nickname('');
-                open('Stores');
-              },
-              !deckName.trim(),
-            )}
-          </>
-        )}
+        {profile && page === 'Decks' && editor}
         {profile && page === 'Stores' && !area && (
           <>
             <Text style={s.title}>Choose a public area</Text>
@@ -570,15 +781,17 @@ export default function Connected() {
         )}
         {profile && page === 'My plans' && (
           <>
-            {!plans.length && <Text style={s.muted}>No upcoming plans shown.</Text>}
-            {plans.map((p) => (
-              <Row
-                key={p.id}
-                title={p.venue.name}
-                detail={dateTime(Date.parse(p.start)) + ' · ' + (p.ready ? 'Ready' : p.state)}
-                onPress={() => visit(p)}
-              />
-            ))}
+            {stale && savedPlans}
+            {!stale && !plans.length && <Text style={s.muted}>No upcoming plans shown.</Text>}
+            {!stale &&
+              plans.map((p) => (
+                <Row
+                  key={p.id}
+                  title={p.venue.name}
+                  detail={dateTime(Date.parse(p.start)) + ' · ' + (p.ready ? 'Ready' : p.state)}
+                  onPress={() => visit(p)}
+                />
+              ))}
           </>
         )}
         {profile &&
@@ -600,6 +813,7 @@ export default function Connected() {
                 id={table.id}
                 userId={profile.id}
                 deckId={deck.id}
+                changed={update}
                 back={() => open('Stores')}
               />
             ) : (

@@ -12,7 +12,7 @@ Exclude web, tablet, watches, other formats, video, trading, sales, prizes, paym
 
 ## Ordered tasks
 
-Every task below is pending. V numbers refer to [verification cases](docs/verification-plan.md). Commands are intended checks to add with each task. A test that has yet to be written cannot establish completion. Run npm run typecheck and npm test for each code change, plus npm run android and npm run ios for native milestones. Record exact hardware, fixture state and screenshots.
+The [activity log](activity.md) records completed work and remaining checks. The [offline library](docs/offline-library.md) covers the current implementation of tasks 08 and 11. Full cross-platform acceptance remains open. V numbers refer to [verification cases](docs/verification-plan.md). Commands are intended checks to add with each task. A test that has yet to be written cannot establish completion. Run npm run typecheck and npm test for each code change, plus npm run android and npm run ios for native milestones. Record exact hardware, fixture state and screenshots.
 
 | ID | Depends on | Result required | Verification |
 | --- | --- | --- | --- |

@@ -18,7 +18,7 @@ import type { Level, Style, Teaching } from '../domain/discovery';
 import { LiveError, rpc } from './client';
 import { requestId } from './requestId';
 
-type Props = { id: string; userId: string; deckId: string; back: () => void };
+type Props = { id: string; userId: string; deckId: string; changed: () => void; back: () => void };
 type Seat = {
   position: number;
   player: string | null;
@@ -65,7 +65,7 @@ export default function LiveTable(props: Props) {
   return <Connected key={props.userId + ':' + props.id + ':' + props.deckId} {...props} />;
 }
 
-function Connected({ id, userId, deckId, back }: Props) {
+function Connected({ id, userId, deckId, changed, back }: Props) {
   const [data, setData] = useState<Snapshot | null>(null);
   const [error, setError] = useState('');
   const [notice, tell] = useState('');
@@ -173,7 +173,7 @@ function Connected({ id, userId, deckId, back }: Props) {
       update();
     });
     const network = NetInfo.addEventListener((state) => {
-      online = state.isConnected === true;
+      online = state.isConnected === true && state.isInternetReachable !== false;
       update();
     });
     const timer = setInterval(() => {
@@ -293,6 +293,7 @@ function Connected({ id, userId, deckId, back }: Props) {
             }
           : {}),
       });
+      if (action !== 'request') changed();
       if (action === 'leave') {
         clear();
         if (roster.organizer === userId) return 'back';
