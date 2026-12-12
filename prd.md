@@ -1,12 +1,12 @@
 # Fourth Seat · Delivery plan
 
-The intake and comparison are approved. The [blueprint](docs/blueprint.md) awaits approval. Android phones first, then iPhone. Target ten played local games in the first 30 pilot days, measured separately from reservations. No pilot is running.
+The intake and comparison are approved. The [blueprint](docs/blueprint.md) is approved. Android phones first, then iPhone. Target ten played local games in the first 30 pilot days, measured separately from reservations. No pilot is running.
 
 ## Product and design decision
 
 Help an adult find three compatible players, confirm four individual seats at a public venue and coordinate a game. The [feature matrix](replica/features.csv) contains 21 required capabilities. Public research supported four participants, venue information and recurring dates. Automatic matching remains an original product decision. REA was unavailable. See [evidence limits](docs/rea-findings.md).
 
-After blueprint approval, compare three original native dark directions using identical data. Each should show S04 discovery, S07 a table with three confirmed seats, and the request, confirmation and S12 plan states. Include the equivalent list, large text, no-GPS path and safety menu. Compare legibility, time to a confident decision, reachability, feedback and accessible contrast. Obtain the owner's pick before extracting a common system.
+After blueprint approval, compare three original native dark directions using identical data. Each should show S04 discovery, S07 a table with three confirmed seats, and the request, confirmation and S12 plan states. Include the equivalent list, large text, no-GPS path and safety menu. Compare legibility, time to a confident decision, reachability, feedback and accessible contrast. Select and document the strongest direction under delegated authority before extracting a common system.
 
 Exclude web, tablet, watches, other formats, video, trading, sales, prizes, payments, ads, proprietary assets and player imports. Preserve the $0 cap, no publication and explicit approvals.
 

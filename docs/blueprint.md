@@ -1,6 +1,6 @@
 # Fourth Seat · Proposed engineering blueprint
 
-Pending owner approval. Design selection and publication remain separate. Scope comes from the [approved flow inventory](../replica/recon.md) and [feature matrix](../replica/features.csv).
+Owner approved this blueprint and delegated design selection to Codex. Publication remains separate. Scope comes from the [approved flow inventory](../replica/recon.md) and [feature matrix](../replica/features.csv).
 
 ## First playable journey
 

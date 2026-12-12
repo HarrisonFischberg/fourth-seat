@@ -10,4 +10,8 @@ Approved: comparison
 Approved: private repository HarrisonFischberg/fourth-seat and reviewed milestone pushes
 Approved: project-local build, test and Git settings and free Android tooling
 
-Pending blueprint and design selection. No permission to accept licenses for the owner, change global settings, enable hooks, register REA, create service accounts, spend, publish or use production data.
+Owner approved the blueprint and delegated design selection to Codex on 2026-12-12.
+
+Approved: blueprint
+
+ No permission to accept licenses for the owner, change global settings, enable hooks, register REA, create service accounts, spend, publish or use production data.
