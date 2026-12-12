@@ -13,6 +13,17 @@ final class Journey: XCTestCase {
         add(shot)
         control.tap()
     }
+    func testLargeDiscovery() {
+        continueAfterFailure = false
+        app.launchArguments = ["-fixtureReset", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launch()
+        tap("adult")
+        tap("enter-demo")
+        tap("List")
+        tap("Map")
+        tap("view-table")
+        XCTAssertTrue(app.descendants(matching: .any)["request-seat"].waitForExistence(timeout: 8))
+    }
     func testFourthSeat() {
         continueAfterFailure = false
         app.launchArguments = ["-fixtureReset", "YES"]

@@ -13,19 +13,8 @@ import {
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 
-export const c = {
-  bg: '#091315',
-  sheet: '#101f22',
-  raised: '#1b3034',
-  line: '#35494a',
-  text: '#fff5df',
-  sub: '#b3c6c5',
-  mint: '#98e5ca',
-  ink: '#08251e',
-  iris: '#c8bcf2',
-  danger: '#ff9da9',
-  gold: '#ebc580',
-};
+import { c } from './palette';
+export { c };
 export const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   split: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
@@ -151,7 +140,13 @@ export function Tool({
     </Pressable>
   );
 }
-export function Chip({ title, onPress, active = false, icon: Icon }: Action & { active?: boolean }) {
+export function Chip({
+  title,
+  onPress,
+  active = false,
+  icon: Icon,
+  compact = false,
+}: Action & { active?: boolean; compact?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -161,13 +156,15 @@ export function Chip({ title, onPress, active = false, icon: Icon }: Action & { 
         s.row,
         {
           minHeight: 48,
-          paddingHorizontal: 14,
+          paddingHorizontal: compact ? 10 : 14,
+          minWidth: 48,
+          maxWidth: '100%',
           paddingVertical: 9,
           gap: 7,
           borderRadius: 16,
           borderWidth: 1,
           borderColor: active ? c.mint : c.line,
-          backgroundColor: active ? '#193a39' : c.sheet,
+          backgroundColor: active ? c.selected : c.sheet,
           opacity: pressed ? 0.7 : 1,
         },
       ]}

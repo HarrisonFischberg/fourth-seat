@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
+import { Text, View, Pressable, useWindowDimensions } from 'react-native';
 import {
   List,
   Map as MapIcon,
@@ -7,7 +7,6 @@ import {
   ChevronDown,
   Clock3,
   ArrowRight,
-  Layers,
   Radio,
   Plus,
   MapPin,
@@ -48,7 +47,8 @@ export default function Discover({
   list: boolean;
   toggle: (x: boolean) => void;
 }) {
-  const { height, fontScale } = useWindowDimensions();
+  const { height, width, fontScale } = useWindowDimensions();
+  const expanded = width / fontScale < 250;
   const games = d.matches.filter((m) => m.pod.venue === v),
     first = games[0],
     p = first?.pod;
@@ -58,12 +58,16 @@ export default function Discover({
   return (
     <>
       <View style={{ gap: 12, paddingHorizontal: 18, paddingTop: 6, paddingBottom: 12 }}>
-        <View style={s.split}>
+        <View style={[s.split, expanded && { flexWrap: 'wrap', justifyContent: 'flex-start' }]}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Find an area or store"
+            accessibilityLabel={store.area + ', find an area or store'}
             onPress={() => go('Find an area')}
-            style={({ pressed }) => [s.row, { flex: 1, minHeight: 50, opacity: pressed ? 0.65 : 1 }]}
+            style={({ pressed }) => [
+              s.row,
+              expanded ? { width: '100%' } : { flex: 1 },
+              { minHeight: 50, opacity: pressed ? 0.65 : 1 },
+            ]}
           >
             <Mark size={37} />
             <View style={{ flexShrink: 1 }}>
@@ -81,25 +85,32 @@ export default function Discover({
             onPress={() => go('Visibility')}
           />
           <Tool icon={Plus} label="Host a pod" onPress={() => go('Host a pod')} />
+          {expanded && !list && <Chip title="List" icon={List} onPress={() => toggle(true)} />}
         </View>
         {visible && (
           <Text style={s.muted}>
             Visible in the demo · {Math.ceil((d.visibleUntil - d.now) / 60000)} min left
           </Text>
         )}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          <Chip title="Filters" icon={SlidersHorizontal} onPress={() => go('Game preferences')} />
-          <Chip title={'Bracket ' + d.deck.bracket} icon={Layers} active onPress={() => go('Decks')} />
+        <View style={[s.wrap, { gap: 6 }]}>
           <Chip
+            compact
+            title="Filters"
+            icon={SlidersHorizontal}
+            onPress={() => go('Game preferences')}
+          />
+          <Chip compact title={'Bracket ' + d.deck.bracket} active onPress={() => go('Decks')} />
+          <Chip
+            compact
             title={d.pref.style === 'social' ? 'Social' : labels[d.pref.style]}
             onPress={() => go('Game preferences')}
           />
-          <Chip title={d.pref.rangeKm + ' km'} onPress={() => go('Game preferences')} />
-        </ScrollView>
+          <Chip compact title={d.pref.rangeKm + ' km'} onPress={() => go('Game preferences')} />
+        </View>
       </View>
       {list ? (
         <View style={s.section}>
-          <View style={s.split}>
+          <View style={[s.split, s.wrap]}>
             <Text style={s.h}>Nearby stores</Text>
             <Chip icon={MapIcon} title="Map" onPress={() => toggle(false)} />
           </View>
@@ -147,9 +158,11 @@ export default function Discover({
               height={Math.max(195, Math.min(400, height * (fontScale > 1.25 ? 0.27 : 0.345)))}
               venueNames={names}
             />
-            <View style={{ position: 'absolute', right: 14, top: 12 }}>
-              <Chip title="List" icon={List} onPress={() => toggle(true)} />
-            </View>
+            {!expanded && (
+              <View style={{ position: 'absolute', right: 14, top: 12 }}>
+                <Chip title="List" icon={List} onPress={() => toggle(true)} />
+              </View>
+            )}
           </View>
           <View
             style={{
@@ -163,8 +176,8 @@ export default function Discover({
               paddingTop: 17,
             }}
           >
-            <View style={s.split}>
-              <Text style={[s.tag, { flexShrink: 1 }]}>
+            <View style={[s.split, s.wrap]}>
+              <Text style={s.tag}>
                 {first
                   ? first.openSeats === 1
                     ? '1 OPEN SEAT'
@@ -174,7 +187,7 @@ export default function Discover({
               {p && (
                 <View style={[s.row, { gap: 6 }]}>
                   <Clock3 color={c.iris} size={16} />
-                  <Text style={{ fontWeight: '600', color: c.iris, fontSize: 15 }}>
+                  <Text style={{ flexShrink: 1, fontWeight: '600', color: c.iris, fontSize: 15 }}>
                     {new Date(p.startsAt).toDateString() === new Date(d.now).toDateString()
                       ? 'Today'
                       : 'Tomorrow'}{' '}

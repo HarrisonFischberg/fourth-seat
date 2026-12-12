@@ -13,6 +13,7 @@ import {
   Alert,
   Share,
   ActivityIndicator,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -218,6 +219,8 @@ function Privacy({ d, logout }: { d: Demo; logout: () => void }) {
   );
 }
 function Phone() {
+  const { width, fontScale } = useWindowDimensions();
+  const pairedTabs = width / fontScale < 250;
   const d = useDemo();
   const [stack, nav] = useState<Screen[]>(['Discover']),
     [v, select] = useState(0),
@@ -371,6 +374,7 @@ function Phone() {
         <View
           style={{
             flexDirection: 'row',
+            flexWrap: 'wrap',
             borderTopWidth: 1,
             borderColor: c.line,
             backgroundColor: c.bg,
@@ -386,7 +390,10 @@ function Phone() {
                 accessibilityState={{ selected: active }}
                 onPress={() => nav([name])}
                 style={({ pressed }) => ({
-                  flex: 1,
+                  width: pairedTabs ? '50%' : '25%',
+                  flexDirection: pairedTabs ? 'row' : 'column',
+                  justifyContent: 'center',
+                  minHeight: 48,
                   alignItems: 'center',
                   paddingVertical: 7,
                   gap: 5,
@@ -397,6 +404,7 @@ function Phone() {
                 <Text
                   style={{
                     fontSize: 12,
+                    flexShrink: 1,
                     fontWeight: '600',
                     color: active ? c.mint : c.sub,
                     textAlign: 'center',
