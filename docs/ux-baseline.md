@@ -22,7 +22,7 @@ without a reason block Gate A.
 | Search on any collection over ~15 items, plus sort and filter with the choice remembered. | missing | Pending native implementation review | — |
 | Back swipe/gesture always works; deep links open the right screen; state restores after relaunch. | missing | Pending native implementation review | — |
 | Keyboard shortcuts and menu-bar commands on desktop/iPad; full tab/focus order on web. | missing | Pending native implementation review | — |
-| Share sheet, copy, and export where content is shareable. | missing | Pending native implementation review | — |
+| Share sheet, copy, and export where content is shareable. | missing | iOS demo plan preview and system cancellation passed. Android and connected account export still need verification. | tests/native/Flow/Journey.swift, docs/design/screenshots/share-preview.png |
 | Dark mode, Dynamic Type/text scaling, Reduce Motion, and high contrast are respected. | missing | Pending native implementation review | — |
 | VoiceOver/TalkBack labels and 44pt minimum targets; every gesture has a visible, non-gesture alternative. | missing | Pending native implementation review | — |
 | Respect safe areas, landscape/iPad/resizable windows, and system language/locale/units. | missing | Pending native implementation review | — |

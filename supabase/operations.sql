@@ -81,6 +81,28 @@ begin
   return result;
 end $$;
 
+-- Produce a share preview from one read snapshot. Membership, visibility and
+-- names are checked together, including on a second read before native sharing.
+create function public.fs_share_plan(game uuid) returns jsonb
+language plpgsql stable security definer set search_path=pg_catalog,seat,pg_temp as $$
+declare me uuid:=actor(); ts timestamptz:=statement_timestamp(); result jsonb;
+begin
+  select jsonb_build_object(
+    'version',p.version,'serverTime',ts,'start',p.starts_at,'end',p.ends_at,
+    'venue',v.name,'address',v.address,'zone',v.zone,
+    'players',jsonb_agg(jsonb_build_object('position',s.position,'name',u.display_name)
+                        order by s.position))
+    into result
+    from pods p join venues v on v.id=p.venue_id
+      join seats s on s.pod_id=p.id and s.confirmed_at<=ts
+      join players u on u.id=s.player_id and u.disabled_at is null and u.adult_at<=ts
+    where p.id=game and visible(me,p.id,ts)
+    group by p.id,v.id
+    having bool_or(s.player_id=me);
+  if result is null then raise exception 'unavailable'; end if;
+  return result;
+end $$;
+
 -- Caller holds the pod row lock. There is no successor consent field yet.
 -- Cancel rather than assigning the organizer role without consent.
 create function seat.withdraw(game uuid,who uuid) returns void language plpgsql as $$
@@ -300,6 +322,7 @@ declare rpc regprocedure;
 begin
   foreach rpc in array array[
     'public.fs_roster(uuid)'::regprocedure,
+    'public.fs_share_plan(uuid)'::regprocedure,
     'public.fs_seat(uuid,text,bigint,uuid,uuid,seat.play,seat.experience,seat.role_hint)'::regprocedure,
     'public.fs_set_presence(uuid,uuid,uuid,seat.play,seat.experience,seat.role_hint)'::regprocedure,
     'public.fs_presence(uuid)'::regprocedure,

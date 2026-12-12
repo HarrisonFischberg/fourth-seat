@@ -44,6 +44,43 @@ final class Journey: XCTestCase {
         tap("view-table")
         XCTAssertTrue(app.descendants(matching: .any)["request-seat"].waitForExistence(timeout: 8))
     }
+    func testSharePreview() {
+        continueAfterFailure = false
+        app.launchArguments = ["-fixtureReset", "YES"]
+        app.launch()
+        tap("adult")
+        tap("enter-demo")
+        tap("view-table")
+        tap("request-seat")
+        XCTAssertFalse(app.buttons["preview-plan"].exists)
+        tap("confirm-seat")
+        tap("preview-plan")
+        let message = app.staticTexts["plan-message"]
+        XCTAssertTrue(message.waitForExistence(timeout: 8))
+        XCTAssertTrue(message.label.contains("Lantern Games"))
+        XCTAssertTrue(message.label.contains("24 Market St"))
+        XCTAssertFalse(message.label.contains("Mira"))
+        tap("Mira")
+        XCTAssertTrue(message.label.contains("Mira"))
+        XCTAssertFalse(message.label.contains("Jules"))
+        tap("cancel-plan")
+        tap("preview-plan")
+        XCTAssertTrue(message.waitForExistence(timeout: 8))
+        XCTAssertFalse(message.label.contains("Mira"))
+        tap("open-plan-sheet")
+        // Dismiss only. Never choose a destination or send a message.
+        let copyAction = app.descendants(matching: .any)["Copy"].firstMatch
+        XCTAssertTrue(copyAction.waitForExistence(timeout: 12))
+        let sheet = XCTAttachment(screenshot: app.screenshot())
+        sheet.name = "system-plan-sheet"
+        sheet.lifetime = .keepAlways
+        add(sheet)
+        // On the iPhone 17e the system panel covers the lower half.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        XCTAssertTrue(copyAction.waitForNonExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["preview-plan"].waitForExistence(timeout: 10))
+        XCTAssertFalse(message.exists)
+    }
     func testFourthSeat() {
         continueAfterFailure = false
         app.launchArguments = ["-fixtureReset", "YES"]

@@ -67,8 +67,9 @@ export function useDemo() {
         if (open) boot(true);
       });
     const net = NetInfo.addEventListener((state) => {
-      connect(state.isConnected === true);
-      if (!state.isConnected) show(0);
+      const connected = state.isConnected === true && state.isInternetReachable !== false;
+      connect(connected);
+      if (!connected) show(0);
     });
     const timer = setInterval(() => tick(Date.now()), 1000);
     const sub = AppState.addEventListener('change', () => tick(Date.now()));

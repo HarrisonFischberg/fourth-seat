@@ -16,6 +16,8 @@ import {
 import { Action, Avatar, Chip, Field, Row, Tool, c, s } from '../ui/kit';
 import type { Level, Style, Teaching } from '../domain/discovery';
 import { LiveError, rpc, watchArea } from './client';
+import PlanShare from '../ui/PlanShare';
+import type { SharePlan } from '../domain/sharePlan';
 import { requestId } from './requestId';
 
 type Props = {
@@ -434,6 +436,13 @@ function Connected({ areaId, id, userId, deckId, changed, back }: Props) {
           icon={Check}
           disabled={busy || !seconds}
           onPress={() => seat('confirm')}
+        />
+      )}
+      {member && (
+        <PlanShare
+          key={roster.version}
+          disabled={busy}
+          load={() => rpc<SharePlan>('fs_share_plan', { game: id })}
         />
       )}
       {own && (

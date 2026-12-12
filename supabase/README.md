@@ -4,11 +4,12 @@ Run `node --test tests/db-operations.test.mjs tests/schema.test.mjs` from the pr
 
 ## Access boundary
 
-The database owner installs the SQL contract once in an isolated database. The private seat schema keeps row-level security enabled with no client policies or direct grants. Seven fixed-search-path functions in public receive execute grants for the authenticated role. Each derives the actor from the trusted auth.uid() function and checks active adult eligibility. The caller never supplies an acting player ID. Expect a trusted session gateway and the default PostgreSQL read-committed isolation level.
+The database owner installs the SQL contract once in an isolated database. The private seat schema keeps row-level security enabled with no client policies or direct grants. Eight fixed-search-path functions in public in the operations module receive execute grants for the authenticated role. Each derives the actor from the trusted auth.uid() function and checks active adult eligibility. The caller never supplies an acting player ID. Expect a trusted session gateway and the default PostgreSQL read-committed isolation level.
 
 | Function | Behavior |
 | --- | --- |
 | fs_roster | Four ordered positions, safe attendee traits, version and readiness. Only the holder sees their deadline. |
+| fs_share_plan | Read the public venue, schedule, version and confirmed display names in one snapshot. Only an eligible confirmed participant can request it. The client repeats this read before handing reviewed text to the OS. No share event is stored. |
 | fs_seat | Request, confirm or leave with the last seen pod version and request UUID. Requests supply a deck ID owned by the actor, style, experience and teaching role. Confirm and leave may omit intent. Refresh on conflict. A leave returns a receipt even for a hidden pod. |
 | fs_set_presence | Supply area, request UUID, owned deck and intent to publish for two hours. Pass a null area and fresh request UUID to stop. A replay cannot restore withdrawn visibility or extend an existing term. |
 | fs_presence | At most 100 currently visible profile previews in a chosen area. No device position, private deck names or precise ranges. |

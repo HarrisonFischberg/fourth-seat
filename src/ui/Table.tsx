@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   Ban,
   CalendarDays,
@@ -10,11 +10,11 @@ import {
   MapPin,
   MessageCircle,
   Send,
-  Share2,
   Shield,
   UserRoundPlus,
   X,
 } from 'lucide-react-native';
+import PlanShare from './PlanShare';
 import type { Demo } from '../data/useDemo';
 import { brackets, clock, dateTime, labels, levels, venues } from '../data/demo';
 import { attestPlay } from '../domain/attendance';
@@ -32,7 +32,6 @@ function Details({ d, id, back, prefs }: Props) {
   const [reason, pick] = useState('');
   const [receipt, acknowledge] = useState('');
   const [draft, compose] = useState('');
-  const [preview, review] = useState(false);
   const [notice, notify] = useState('');
   const { data, online } = d;
   const pod = d.pods.find((item) => item.id === id);
@@ -60,17 +59,6 @@ function Details({ d, id, back, prefs }: Props) {
   const blockTarget = player ?? host;
   const reportLabel = player ? 'Profile ' + player : 'Table ' + id;
   const confirmed = [...p.roster, ...(joined ? ['You'] : [])];
-  const plan = [
-    'Fourth Seat · Demo plan',
-    venue.name + ' · ' + venue.address + ' · ' + venue.area,
-    dateTime(p.startsAt) +
-      ' – ' +
-      clock(p.endsAt) +
-      ' (' +
-      Intl.DateTimeFormat().resolvedOptions().timeZone +
-      ')',
-    ['Me', ...p.roster].join(', ') + ' · ' + count + ' of 4 confirmed',
-  ].join('\n');
   const saved = data.played.includes(id);
   const messages = d.messages[id] ?? [];
 
@@ -88,7 +76,6 @@ function Details({ d, id, back, prefs }: Props) {
     }
     if (action === 'leave') {
       compose('');
-      review(false);
       inspect(null);
       if (p.hosted) back();
     }
@@ -280,6 +267,24 @@ function Details({ d, id, back, prefs }: Props) {
             {d.deck.name} · {match.reasons.slice(1, 3).join(' · ')}
           </Text>
         )}
+        {joined && live && (
+          <PlanShare
+            demo
+            load={async () => ({
+              version: 1,
+              serverTime: new Date().toISOString(),
+              venue: venue.name,
+              address: venue.address + ', ' + venue.area,
+              start: new Date(p.startsAt).toISOString(),
+              end: new Date(p.endsAt).toISOString(),
+              zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+              players: confirmed.map((name, i) => ({
+                position: i + 1,
+                name: name === 'You' ? 'Me' : name,
+              })),
+            })}
+          />
+        )}
         {joined ? (
           <Action
             id="leave-seat"
@@ -395,32 +400,6 @@ function Details({ d, id, back, prefs }: Props) {
           )}
           {joined && (
             <>
-              <Row
-                icon={Share2}
-                title="Share my plans"
-                detail="Preview the public venue, time and players"
-                onPress={() => review(!preview)}
-              />
-              {preview && (
-                <View style={s.box}>
-                  <Text style={s.body} selectable>
-                    {plan}
-                  </Text>
-                  <Text style={s.muted}>
-                    This is a fictional meetup. Copies shared outside the app cannot be recalled.
-                  </Text>
-                  <Action
-                    title="Open share sheet"
-                    icon={Share2}
-                    onPress={() =>
-                      Share.share({ message: plan }).catch(() =>
-                        notify('Could not open sharing. Try again.'),
-                      )
-                    }
-                  />
-                  <Action kind="bare" title="Close preview" onPress={() => review(false)} />
-                </View>
-              )}
               <View style={s.row}>
                 <MessageCircle size={20} color={c.mint} />
                 <Text style={s.h} accessibilityRole="header">
