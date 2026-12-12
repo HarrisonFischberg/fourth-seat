@@ -2,7 +2,29 @@
 
 Private Android-first and iPhone app for organizing four-player, in-person Commander nights. Work in progress. No hosted service or publication.
 
-[Welcome](docs/design/screenshots/before-adult.png) · [Discovery](docs/design/screenshots/before-view-table.png) · [Ready table](docs/design/screenshots/before-leave-seat.png) · [Delivery plan](prd.md) · [Progress](activity.md)
+[Partner handoff and persistent goal prompt](HANDOFF.md) · [Delivery plan](prd.md) · [Progress](activity.md)
+
+## Screenshots
+
+iPhone 17e simulator, iOS 27.2. All data is fictional. The public venue compass and filters use the connected components in an isolated test fixture. The remaining screens use the local demo.
+
+| Welcome | Find a table | Four confirmed |
+| --- | --- | --- |
+| ![Welcome](docs/design/screenshots/before-adult.png) | ![Find a table](docs/design/screenshots/before-view-table.png) | ![Four confirmed](docs/design/screenshots/before-leave-seat.png) |
+
+| Seat request | Review hold | Saved plan |
+| --- | --- | --- |
+| ![Seat request](docs/design/screenshots/before-request-seat.png) | ![Review hold](docs/design/screenshots/before-confirm-seat.png) | ![Saved plan](docs/design/screenshots/before-Open%20table.png) |
+
+| Public venues | Store list | Travel preferences |
+| --- | --- | --- |
+| ![Public venues](docs/design/screenshots/atlas-map.png) | ![Store list](docs/design/screenshots/atlas-list.png) | ![Travel preferences](docs/design/screenshots/atlas-filters.png) |
+
+| Larger text | Share preview | Optional names |
+| --- | --- | --- |
+| ![Larger text](docs/design/screenshots/large-discovery.png) | ![Share preview](docs/design/screenshots/share-preview.png) | ![Optional names](docs/design/screenshots/share-selected.png) |
+
+[All captures](docs/design/screenshots) · [Earlier design concepts](docs/design/comparison.md)
 
 ## Local build
 

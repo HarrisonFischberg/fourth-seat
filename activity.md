@@ -69,3 +69,7 @@ Checked the published usage constraints for two open regional datasets. Public O
 - The preview expires after at most 60 seconds. A second read checks membership, version, schedule, venue and all confirmed names before the native share sheet receives the reviewed text. Cancellation, offline state, timeout or changed data stop the handoff. No chat, roster identifiers, device location or share log. Public venue fields still depend on directory review.
 - npm run typecheck and npm test -- --test-concurrency=2 passed, 100 checks including parent suites. Tests use local PostgreSQL, synthetic clocks and callback fixtures. Expo Android Hermes export succeeded at 5.4 MB.
 - Signed iPhone 17e simulator, iOS 27.2 Debug. Journey.testSharePreview initially expected a Close button absent on this system sheet. Updated the test to detect the Copy action and tap the backdrop. Rerun passed in 39.527 seconds including held-seat exclusion, selection, reset, opening the system panel and cancellation. No recipient selected or external message sent. Android runtime and the complete connected-provider journey remain unverified.
+
+## Partner handoff
+
+Development paused at the owner's request after app commit 2d68df4. Refreshed eight screenshots with the signed iPhone 17e simulator. Journey.testFourthSeat passed in 25.265 seconds. The [README gallery](README.md#screenshots) and [partner prompt](HANDOFF.md) are ready for transfer. No app code changed during handoff.
