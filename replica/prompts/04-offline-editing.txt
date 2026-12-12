@@ -1,0 +1,5 @@
+Offline editing · S03
+
+Queue edits offline by account. Reconcile versions on reconnect and resolve conflicts without reviving a deleted deck.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

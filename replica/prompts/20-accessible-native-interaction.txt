@@ -1,0 +1,5 @@
+Accessible native interaction · S01–S15
+
+Test screen reader labels, large type, reduced motion, focus order, contrast and equivalent actions on both phone platforms.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

@@ -1,0 +1,5 @@
+Venue discovery · S04 S06
+
+Show public venues on a map and equivalent list. Search typed areas without location permission. Distinguish synthetic from authorized live data.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

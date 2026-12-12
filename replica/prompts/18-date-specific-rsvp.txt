@@ -1,0 +1,5 @@
+Date-specific RSVP · S13
+
+Track responses independently by date. Verify a prior RSVP never confirms another date or grants a seat automatically.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

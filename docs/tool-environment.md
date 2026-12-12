@@ -29,3 +29,7 @@ Android runtime BLOCKED. adb absent from PATH and no SDK at ~/Library/Android/sd
 The owner superseded the upstream model handoffs for this project. Codex thread metadata confirmed gpt-6.3-astra with medium reasoning at intake. Use that model and effort across all phases, including delegated work. Intake recap approval precedes scaffolding. GitHub creation, comparison, blueprint and design selection each require separate approval.
 
 Homebrew OpenJDK 21.0.13.1 and sdkmanager were detected separately from the default Java lookup. Android SDK platforms, emulator and adb remain unavailable in inspected locations. CocoaPods and Codex CLI 0.177.1 found. Docker, Supabase CLI and psql absent from PATH. An authenticated GitHub CLI identity is available. No credentials recorded.
+
+## Approved project setup
+
+The first private main backup was verified at 3ef8617. Local Expo 58.1.3, React Native 0.88.2, React 19.3.0, TypeScript 6.0.3 and PGlite 0.6.3 were installed with npm lifecycle scripts disabled. Expo dependency validation passed. The generated Android and iPhone projects were inspected in a disposable prebuild under ignored .local, without compiling or installing CocoaPods. See [Android setup](android-setup.md). Project identifiers are temporary development values.

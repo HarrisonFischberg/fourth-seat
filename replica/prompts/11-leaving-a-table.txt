@@ -1,0 +1,5 @@
+Leaving a table · S07 S12
+
+Reopen a released seat, inform remaining members and remove departed chat access. Verify reconnect does not restore a claim.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

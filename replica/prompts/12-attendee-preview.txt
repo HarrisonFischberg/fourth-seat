@@ -1,0 +1,5 @@
+Attendee preview · S07 S09
+
+Limit eligible tablemate previews to relevant traits. Check that private account fields, precise position and private decks stay undisclosed.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

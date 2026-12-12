@@ -1,0 +1,5 @@
+Four seat commitments · S07
+
+Separate requests from confirmations. Race two claims for the final seat, preserve existing players and declare readiness only at four distinct confirmations.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

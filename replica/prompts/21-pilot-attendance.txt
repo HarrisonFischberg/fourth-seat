@@ -1,0 +1,5 @@
+Pilot attendance · S12 S13
+
+Distinguish completed play from plans. Count a played pod once without location tracking. Verify a canceled table cannot count.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

@@ -1,0 +1,5 @@
+Saved decks · S03
+
+Save several nicknamed decks with self-rated brackets 1 through 5. Verify one can be selected for each game.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

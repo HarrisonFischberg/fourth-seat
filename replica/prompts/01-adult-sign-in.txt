@@ -1,0 +1,5 @@
+Adult sign-in · S01
+
+Require sign-in and adult eligibility before revealing profiles, games or presence. Test refused eligibility and expired sessions.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

@@ -1,0 +1,5 @@
+Weekly groups · S13
+
+Create and discover a recurring public game night. Test a daylight change and cancellation of one date.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

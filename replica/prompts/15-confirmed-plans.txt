@@ -1,0 +1,5 @@
+Confirmed plans · S12
+
+Show the next public venue, time and readiness offline with last-sync time. Remove canceled plans on sync and clear cached data on sign-out.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

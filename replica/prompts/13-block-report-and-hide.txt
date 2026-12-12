@@ -1,0 +1,5 @@
+Block report and hide · S07 S09 S10
+
+Offer all three actions from every profile and table. Label the target clearly. Test mutual block enforcement, reporting confidentiality and hide reversal.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

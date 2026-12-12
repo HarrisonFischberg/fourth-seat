@@ -1,0 +1,5 @@
+Live availability · S04 S14
+
+Publish only coarse areas by explicit choice. Enforce a two-hour maximum and invalidate on stop, sign-out or expiry. Test stale and reconnect behavior.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

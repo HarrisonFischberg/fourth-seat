@@ -1,0 +1,5 @@
+Share plans · S12
+
+Preview where, when and which permitted names to send via native sharing. Verify cancellation creates no outbound message.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

@@ -1,0 +1,28 @@
+feature,area,priority,original,clone,notes
+Adult sign-in,account,must,no,no,"S01 · Require sign-in and adult eligibility before revealing profiles, games or presence. Test refused eligibility and expired sessions."
+Player defaults,account,must,no,no,"S02 · Save experience, style, teaching intent, travel range and preferred stores. Verify an override never silently rewrites defaults."
+Saved decks,decks,must,no,no,S03 · Save several nicknamed decks with self-rated brackets 1 through 5. Verify one can be selected for each game.
+Offline editing,decks,must,no,no,S03 · Queue edits offline by account. Reconcile versions on reconnect and resolve conflicts without reviving a deleted deck.
+Venue discovery,discovery,must,yes,no,S04 S06 · Show public venues on a map and equivalent list. Search typed areas without location permission. Distinguish synthetic from authorized live data.
+Live availability,discovery,must,no,no,"S04 S14 · Publish only coarse areas by explicit choice. Enforce a two-hour maximum and invalidate on stop, sign-out or expiry. Test stale and reconnect behavior."
+Game preferences,matching,must,no,no,"S05 · Offer all four experience levels, seven play styles, teaching roles, bracket, time choices, distance and preferred venues per game. Test incompatible times."
+Explainable matching,matching,must,no,no,"S04 S07 · Propose compatible players and open tables, explaining fit and mismatches. Verify teaching pairs and require consent to widen filters."
+Partial pods,tables,must,no,no,S08 · Create a public-place game and fill a group of two or three. Verify each invitee confirms independently.
+Four seat commitments,tables,must,no,no,"S07 · Separate requests from confirmations. Race two claims for the final seat, preserve existing players and declare readiness only at four distinct confirmations."
+Leaving a table,tables,must,no,no,"S07 S12 · Reopen a released seat, inform remaining members and remove departed chat access. Verify reconnect does not restore a claim."
+Attendee preview,safety,must,yes,no,"S07 S09 · Limit eligible tablemate previews to relevant traits. Check that private account fields, precise position and private decks stay undisclosed."
+Block report and hide,safety,must,no,no,"S07 S09 S10 · Offer all three actions from every profile and table. Label the target clearly. Test mutual block enforcement, reporting confidentiality and hide reversal."
+Pod chat,coordination,must,no,no,"S11 · Restrict real-time chat to eligible members. Test access after a block, failed delivery and disabled offline sending."
+Confirmed plans,coordination,must,no,no,"S12 · Show the next public venue, time and readiness offline with last-sync time. Remove canceled plans on sync and clear cached data on sign-out."
+Share plans,coordination,must,no,no,"S12 · Preview where, when and which permitted names to send via native sharing. Verify cancellation creates no outbound message."
+Weekly groups,events,must,yes,no,S13 · Create and discover a recurring public game night. Test a daylight change and cancellation of one date.
+Date-specific RSVP,events,must,yes,no,S13 · Track responses independently by date. Verify a prior RSVP never confirms another date or grants a seat automatically.
+Account controls,account,must,no,no,"S15 · Support privacy controls, export, deletion and sign-out. Verify session revocation and local account isolation."
+Accessible native interaction,quality,must,no,no,"S01–S15 · Test screen reader labels, large type, reduced motion, focus order, contrast and equivalent actions on both phone platforms."
+Pilot attendance,events,must,no,no,S12 S13 · Distinguish completed play from plans. Count a played pod once without location tracking. Verify a canceled table cannot count.
+Remote play,excluded,could,no,skip,In-person only
+Trading and selling,excluded,could,no,skip,Commerce excluded
+Prize competition,excluded,could,no,skip,Casual coordination only
+Payments and ads,excluded,could,no,skip,Free and ad-free
+External player imports,excluded,could,no,skip,No rights or user permission
+Proprietary assets,excluded,could,no,skip,Independent identity required

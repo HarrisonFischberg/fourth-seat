@@ -1,0 +1,5 @@
+Player defaults · S02
+
+Save experience, style, teaching intent, travel range and preferred stores. Verify an override never silently rewrites defaults.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

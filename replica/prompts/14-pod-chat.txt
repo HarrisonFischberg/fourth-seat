@@ -1,0 +1,5 @@
+Pod chat · S11
+
+Restrict real-time chat to eligible members. Test access after a block, failed delivery and disabled offline sending.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.

@@ -1,0 +1,5 @@
+Partial pods · S08
+
+Create a public-place game and fill a group of two or three. Verify each invitee confirms independently.
+
+Use synthetic test records and the approved native design. Record measured outcomes on both phone platforms and mark unavailable checks as blocked.
