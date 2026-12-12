@@ -21,7 +21,11 @@ Never infer these from a reference app. Never invent them.
 
 ## Engineering and release dependencies
 
-- Android tools require owner review of SDK terms. See [local setup](android-setup.md). No native app build or accessibility run yet.
-- Blueprint and concept selection remain independent approvals. No hosted backend, live directory, production email, deployment or publication authorized.
+- Android tools require owner review of SDK terms. See [local setup](android-setup.md). The signed simulator demo passed its core journey. Android is untested.
+- No hosted backend, live directory, production email, deployment or publication authorized.
 - Confirm the pilot market, venue dataset rights, map credits, moderation capacity, adult eligibility policy, vendor retention and backup behavior. Review [brand constraints](brand-and-card-research.md) before distribution.
 - Validate real multi-user sessions, foreground-only permissions, mixed-device roster convergence, deletion and recovery. Embedded database checks cannot replace these.
+
+## Current gate status
+
+The owner approved the blueprint and delegated design selection. Native iPhone simulator demo evidence is in activity.md. Android SDK license review, real-device accessibility and performance checks, connected provider tests, moderation staffing, background jobs, secure deletion, authorization of a live directory, regional rights, service disclosures and store review remain open. Do not ship the demo or infer legal approval.

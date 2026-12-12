@@ -26,3 +26,19 @@ Checked the published usage constraints for two open regional datasets. Public O
 - npm run check:deps passed. Generated disposable Android and iPhone projects with Expo prebuild --no-install. Removed storage and overlay permissions and verified removal directives alongside microphone, camera and background location. Confirmed the generated Xcode phone family. No app entry screen exists yet. No native compilation, typecheck of app code or device testing claimed.
 - npm test ran five focused checks and their parent in disposable PostgreSQL. All passed for the 17-table draft, including invitation isolation, seat uniqueness, two-hour ceiling, bracket bounds and restricted reads. Concurrency, server behavior and actual client authorization remain unverified.
 - Drafted the blueprint, 24-operation API contract, 18-task plan and 11 verification cases. Next gate is blueprint approval before visual concepts. Android SDK license review is an independent owner action.
+
+## 2026-12-12 · Native development
+
+- Owner approved the blueprint and delegated visual selection. The chat's goal record still showed blocked at the start of this work. No global configuration, accepted licenses or hosted services.
+- Created three isolated native concept branches locally with the same three fictional venues and a shared seat flow. Used Impeccable context and its native design guidance, UI/UX Pro Max React Native search and the iOS accessibility review guidance. No automatic hooks enabled.
+- The existing CocoaPods 1.11 rejected a dependency's visionOS declaration. Installed CocoaPods 1.17 in project-local ignored storage using Homebrew Ruby. pod install completed with 103 pods. Xcode built the native simulator shell for iPhone 17e, iOS 27.2. Debug Metro runs on loopback.
+- Exercised 100 paired concurrent seat claims using PostgreSQL 17.12 on a private local socket. All passed, including retries and reopening. See docs/race-results.md. This test has no device or hosted backend in the loop.
+
+## Lantern Atlas · simulator milestone
+
+- User requested a subtly mystical treatment. Created original lantern-guide artwork, warm ivory serif headings, gold and mint details, illustrated woodland portraits and a new icon source. Kept the approved venue-first flow.
+- The first iOS test stalled at demo entry during automatic refresh. With CI-mode Metro it passed the flow, but the screenshots revealed a save warning with unsigned simulator output. Signing inside the synced workspace failed with Finder metadata. Moved derived data outside Documents, rebuilt with local simulator signing and reran with a hard restart.
+- Xcode 27.2 / iPhone 17e simulator (iOS 27.2), Debug. Journey.testFourthSeat passed with zero failures. It checked adult demo entry, fourth-seat request, confirmation, readiness, absence of the storage warning, termination and relaunch, reopening My plans, and leaving to reopen the seat. Captures under docs/design/screenshots/before-*.png are from the signed simulator. No hosted player or real account was used.
+- npm run typecheck and npm test passed, 48 tests including parent suites. Android Expo export emitted a 5.3 MB Hermes bundle with the illustration. No native Android runtime test. The app icon setting needs a new native prebuild for verification.
+- Implemented optional Supabase adapters and SQL modules for authentication-dependent catalog, groups, invitations, seat and safety operations, chat, expiry, export and erasure. Verified database fixtures locally. No remote migration, live emails, real identities, billing or external location provider. Connected screens and provider cleanup are not validated end to end.
+- Next checks include accessibility, wider journey tests, connected data parity and Android runtime. Keep the goal active.

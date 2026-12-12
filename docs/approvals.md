@@ -15,3 +15,9 @@ Owner approved the blueprint and delegated design selection to Codex on 2026-12-
 Approved: blueprint
 
  No permission to accept licenses for the owner, change global settings, enable hooks, register REA, create service accounts, spend, publish or use production data.
+
+Approved: direction
+
+Codex selected Atlas under the owner's delegated design authority after comparing three iPhone simulator frames. Keep schedule-style list access and explicit seat illustrations.
+
+The owner requested a slightly mystical atmosphere using six visual references. Preserve the approved venue-first structure and prioritize legibility. Applied this update as Lantern Atlas.

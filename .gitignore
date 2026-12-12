@@ -33,3 +33,4 @@ local.properties
 ralph/logs/
 supabase/.temp/
 supabase/.branches/
+tests/native/*.xcodeproj/

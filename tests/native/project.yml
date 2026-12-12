@@ -1,0 +1,27 @@
+name: FourthSeatChecks
+options:
+  deploymentTarget:
+    iOS: '16.4'
+settings:
+  base:
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_VERSION: '5.0'
+    TARGETED_DEVICE_FAMILY: 1
+targets:
+  FourthSeatChecks:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Flow
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fourthseat.localchecks
+        TEST_TARGET_NAME: ""
+schemes:
+  FourthSeatChecks:
+    build:
+      targets:
+        FourthSeatChecks: [test]
+    test:
+      targets:
+        - FourthSeatChecks
